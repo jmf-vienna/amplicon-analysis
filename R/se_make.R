@@ -59,13 +59,14 @@ make_assay_data <- function(counts) {
   count_column <- names[[3L]]
 
   counts |>
+    dplyr::arrange(across(all_of(samples_column))) |>
     tidyr::pivot_wider(
       id_cols = all_of(feature_column),
       names_from = all_of(samples_column),
-      names_sort = TRUE,
       values_from = all_of(count_column),
       values_fill = 0L
     ) |>
+    dplyr::arrange(across(all_of(feature_column))) |>
     tibble::column_to_rownames(feature_column) |>
     as.matrix()
 }
