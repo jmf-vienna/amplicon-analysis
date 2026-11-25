@@ -287,6 +287,7 @@ smart_bubble_plot <- function(
     "d-values in curly braces are (mean) decontam results: low values = likely a contaminant, high values = likely NOT a contaminant."
   ))
 
+  facet_cols <- intersect(facet_cols, names(plot_data))
   facet_cols <- ggplot2::vars(!!!syms(facet_cols))
 
   main_plot <-
