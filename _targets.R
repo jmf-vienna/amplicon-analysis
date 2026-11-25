@@ -402,7 +402,7 @@ list(
       slice_tail(n = 1L) |>
       arrange(count) |>
       arrange(across(1L:rank)) |>
-      arrange(across(c(rank:JMF_sample_ID & !JMF_sample_ID), \(x) !is.na(x)))
+      arrange(across(c(rank:all_of(biosample_id_var) & !all_of(biosample_id_var)), \(x) !is.na(x)))
   ),
   tar_target(
     biosample_metrics_last_file,
