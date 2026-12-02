@@ -1,6 +1,4 @@
 if (interactive()) {
-  require(conflicted)
-
   require(targets)
 
   require(cli)
