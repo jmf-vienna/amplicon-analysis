@@ -527,7 +527,7 @@ list(
   ## MaAsLin2 ----
   tar_target(
     maaslin_raw_results,
-    maaslin(se),
+    maaslin(se, output_folder = results_dir_name),
     pattern = map(se)
   ),
 
