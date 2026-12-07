@@ -275,10 +275,19 @@ add_absolute_abundance <- function(se) {
   se
 }
 
-add_assays <- function(se, clr_pseudocount = TRUE) {
+add_assays <- function(se, clr_pseudocount = 0.5) {
   se_orig <- se
 
   if (nrow(se) > 0L) {
+    # drop old versions to avoid warnings (verbose = FALSE would also work)
+    SummarizedExperiment::assay(se, "relabundance") <- NULL
+    SummarizedExperiment::assay(se, "clr") <- NULL
+
+    if (min(SummarizedExperiment::assay(se)) > 0L) {
+      # a pseudo count is not allowed by mia if there are no zeros
+      clr_pseudocount <- FALSE
+    }
+
     se <-
       se |>
       mia::transformAssay(method = "relabundance") |>
