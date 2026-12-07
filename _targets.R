@@ -551,7 +551,7 @@ list(
   tar_target(deseq_results, finalize_tests_table(deseq_combined_results)),
 
   ## Final ----
-  tar_target(feature_tests, deseq_results),
+  tar_target(feature_tests, dplyr::bind_rows(deseq_results, maaslin_results)),
   tar_target(
     feature_tests_file,
     write_tsv(feature_tests, path(results_dir_name, str_c(file_prefix, "feature_tests", sep = "_"), ext = "tsv")),
