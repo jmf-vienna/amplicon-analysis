@@ -13,22 +13,33 @@ maaslin <- function(se, output_folder = fs::path("results"), p_value = 0.05) {
     as_full_tibble("Feature_ID") |>
     dplyr::select(Feature_ID, Lineage)
 
+  variable_of_interest <- purrr::pluck(analyze, "category")
+  input_metadata <-
+    se |>
+    SummarizedExperiment::colData() |>
+    as_full_tibble() |>
+    mutate(across(any_of(variable_of_interest), fortify))
+
   full_output_folder <- fs::path(output_folder, "MaAsLin2", provenance_as_file_name(se))
   dir_create(full_output_folder)
   usethis::use_git_ignore(c("maaslin2.log", "*.rds", "*.pdf", "*.png"), fs::path(output_folder, "MaAsLin2"))
 
   obj <- Maaslin2::Maaslin2(
     input_data = se |> SummarizedExperiment::assay() |> as.data.frame(),
-    input_metadata = se |> SummarizedExperiment::colData() |> as.data.frame(),
+    input_metadata = input_metadata |> tibble::column_to_rownames(),
     output = full_output_folder,
-    fixed_effects = purrr::pluck(analyze, "category"),
-    max_significance = p_value
+    fixed_effects = variable_of_interest,
+    max_significance = p_value,
+    plot_heatmap = FALSE,
+    plot_scatter = FALSE
   )
 
   res <-
     obj$results |>
     tibble::as_tibble() |>
-    dplyr::select(`variable of interest` = metadata, group2 = value, Feature_ID = feature, `p-value` = qval, `uncorrected p-value` = pval) |>
+    dplyr::mutate(group1 = "TODO") |>
+    dplyr::select(`variable of interest` = metadata, group1, group2 = value, Feature_ID = feature, `p-value` = qval, `uncorrected p-value` = pval) |>
+    dplyr::filter(`p-value` <= p_value) |>
     bind_cols(x = provenance_as_tibble(se), y = _) |>
     dplyr::left_join(row_data, by = "Feature_ID")
 
