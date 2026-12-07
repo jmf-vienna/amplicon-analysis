@@ -534,7 +534,7 @@ list(
     pattern = map(se)
   ),
   tar_target(maaslin_combined_results, collect_deseq_results(maaslin_raw_results)),
-  tar_target(maaslin_results, finalize_tests_table(maaslin_combined_results) |> print()),
+  tar_target(maaslin_results, finalize_tests_table(maaslin_combined_results)),
 
   ## DESeq2 ----
   tar_target(

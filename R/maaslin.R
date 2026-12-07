@@ -1,4 +1,4 @@
-maaslin <- function(se, output_folder = fs::path("results")) {
+maaslin <- function(se, output_folder = fs::path("results"), p_value = 0.05) {
   analyze <- purrr::pluck(se, attr_getter("analyze"))
 
   if (is.null(analyze)) {
@@ -21,7 +21,8 @@ maaslin <- function(se, output_folder = fs::path("results")) {
     input_data = se |> SummarizedExperiment::assay() |> as.data.frame(),
     input_metadata = se |> SummarizedExperiment::colData() |> as.data.frame(),
     output = full_output_folder,
-    fixed_effects = purrr::pluck(analyze, "category")
+    fixed_effects = purrr::pluck(analyze, "category"),
+    max_significance = p_value
   )
 
   res <-
@@ -31,7 +32,7 @@ maaslin <- function(se, output_folder = fs::path("results")) {
     bind_cols(x = provenance_as_tibble(se), y = _) |>
     dplyr::left_join(row_data, by = "Feature_ID")
 
-  # attr(res, "p_value_filter") <- p_value
+  attr(res, "p_value_filter") <- p_value
   attr(res, "maaslin") <- obj
 
   res
