@@ -7,6 +7,12 @@ maaslin <- function(se, output_folder = fs::path("results")) {
 
   loadNamespace(class(se))
 
+  row_data <-
+    se |>
+    SummarizedExperiment::rowData() |>
+    as_full_tibble("Feature_ID") |>
+    dplyr::select(Feature_ID, Lineage)
+
   full_output_folder <- fs::path(output_folder, "MaAsLin2", provenance_as_file_name(se))
   dir_create(full_output_folder)
   usethis::use_git_ignore(c("maaslin2.log", "*.rds", "*.pdf", "*.png"), fs::path(output_folder, "MaAsLin2"))
@@ -18,5 +24,15 @@ maaslin <- function(se, output_folder = fs::path("results")) {
     fixed_effects = purrr::pluck(analyze, "category")
   )
 
-  print(obj)
+  res <-
+    obj$results |>
+    tibble::as_tibble() |>
+    dplyr::select(`variable of interest` = metadata, group2 = value, Feature_ID = feature, `p-value` = qval, `uncorrected p-value` = pval) |>
+    bind_cols(x = provenance_as_tibble(se), y = _) |>
+    dplyr::left_join(row_data, by = "Feature_ID")
+
+  # attr(res, "p_value_filter") <- p_value
+  attr(res, "maaslin") <- obj
+
+  res
 }
