@@ -527,9 +527,14 @@ list(
   ## MaAsLin2 ----
   tar_target(
     maaslin_raw_results,
-    maaslin(se, output_folder = results_dir_name),
+    maaslin(
+      se,
+      output_folder = results_dir_name
+    ),
     pattern = map(se)
   ),
+  tar_target(maaslin_combined_results, collect_deseq_results(maaslin_raw_results)),
+  tar_target(maaslin_results, finalize_tests_table(maaslin_combined_results) |> print()),
 
   ## DESeq2 ----
   tar_target(
