@@ -523,7 +523,15 @@ list(
     format = "file"
   ),
 
-  # DESeq2 ----
+  # DAA ----
+  ## MaAsLin2 ----
+  tar_target(
+    maaslin_raw_results,
+    maaslin(se),
+    pattern = map(se)
+  ),
+
+  ## DESeq2 ----
   tar_target(
     deseq_raw_results,
     deseq(
