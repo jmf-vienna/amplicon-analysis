@@ -686,6 +686,7 @@ list(
       alpha_diversity_file,
       summary_report_file,
       feature_tests_file,
+      maaslin_plot_file,
       deseq_plot_file
     )
   )
