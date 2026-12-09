@@ -544,16 +544,16 @@ list(
       provenance = list(
         test = maaslin_results |> dplyr::pull(test) |> dplyr::first(),
         .maaslin2_filter = str_c(
+          ifelse(
+            attr(maaslin_results, "min_prevalence") > 0.0,
+            str_c("prevalence ≥", attr(maaslin_results, "min_prevalence") * 100.0, "%, "),
+            ""
+          ),
           "|log₂FC| >",
           attr(maaslin_results, "log2fc_threshold"),
           ", ",
           "p-value ≤",
-          attr(maaslin_results, "p_value_filter"),
-          ifelse(
-            attr(maaslin_results, "min_prevalence") > 0.0,
-            str_c(", prevalence ≥", attr(maaslin_results, "min_prevalence") * 100.0, "%"),
-            ""
-          )
+          attr(maaslin_results, "p_value_filter")
         )
       )
     ),
