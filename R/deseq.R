@@ -96,6 +96,7 @@ run_deseq <- function(se, var, log2fc_threshold = 0.0, pseudocount = 0L, min_per
 
   attr(res, "pseudocount") <- pseudocount
   attr(res, "min_per_group_prevalence") <- min_per_group_prevalence
+  attr(res, "log2fc_threshold") <- log2fc_threshold
   attr(res, "p_value_filter") <- p_value
   attr(res, "size_factors") <- size_factors
   attr(res, "deseq") <- dds

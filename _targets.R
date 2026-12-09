@@ -529,7 +529,8 @@ list(
     maaslin_raw_results,
     maaslin(
       se,
-      output_folder = results_dir_name
+      output_folder = results_dir_name,
+      log2fc_threshold = log2fc_threshold
     ),
     pattern = map(se)
   ),
@@ -542,8 +543,11 @@ list(
       provenance = list(
         test = maaslin_results |> dplyr::pull(test) |> dplyr::first(),
         .maaslin2_filter = str_c(
+          "|log₂FC| >",
+          log2fc_threshold,
+          ", ",
           "p-value ≤",
-          attr(maaslin_results, "p_value_filter")
+          attr(deseq_results, "p_value_filter")
         )
       )
     ),
@@ -589,7 +593,8 @@ list(
           ),
           "|log₂FC| >",
           log2fc_threshold,
-          ", p-value ≤",
+          ", ",
+          "p-value ≤",
           attr(deseq_results, "p_value_filter"),
           ifelse(
             attr(deseq_results, "min_per_group_prevalence") > 0.0,
