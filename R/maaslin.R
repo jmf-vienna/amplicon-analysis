@@ -68,7 +68,7 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
     dplyr::filter(`p-value` <= p_value) |>
     bind_cols(x = provenance_as_tibble(se), y = _)
 
-  # stopifnot(any(is.na(res$Lineage)))
+  stopifnot(!any(is.na(res$Lineage)))
 
   attr(res, "min_prevalence") <- min_prevalence
   attr(res, "log2fc_threshold") <- log2fc_threshold
