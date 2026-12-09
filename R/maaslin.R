@@ -18,7 +18,15 @@ maaslin <- function(se, output_folder = fs::path("results"), p_value = 0.05) {
     se |>
     SummarizedExperiment::colData() |>
     as_full_tibble() |>
-    mutate(across(any_of(variable_of_interest), fortify))
+    mutate(across(all_of(variable_of_interest), fortify))
+
+  group1 <-
+    input_metadata |>
+    summarise(across(all_of(variable_of_interest), \(x) x |> levels() |> first())) |>
+    t() |>
+    as.data.frame() |>
+    rownames_to_column("metadata") |>
+    rename(group1 = V1)
 
   full_output_folder <- fs::path(output_folder, "MaAsLin2", provenance_as_file_name(se))
   dir_create(full_output_folder)
@@ -37,10 +45,11 @@ maaslin <- function(se, output_folder = fs::path("results"), p_value = 0.05) {
   res <-
     obj$results |>
     tibble::as_tibble() |>
+    left_join(group1, by = "metadata") |>
     dplyr::mutate(
       test = "MaAsLin2",
       `variable of interest` = metadata,
-      group1 = "TODO",
+      group1,
       group2 = value,
       Feature_ID = feature,
       `log2 fold change` = coef,
