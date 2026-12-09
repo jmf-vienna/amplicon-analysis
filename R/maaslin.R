@@ -77,19 +77,3 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
 
   res
 }
-
-collect_maaslin_results <- function(maaslin_raw_results) {
-  res <-
-    deseq_maaslin_results |>
-    bind_rows()
-
-  if (vec_is_empty(res)) {
-    res <- res |>
-      dplyr::mutate(
-        `p-value` = NA_real_,
-        `uncorrected p-value` = NA_real_
-      )
-  }
-
-  res
-}
