@@ -95,7 +95,7 @@ plot_titles <- function(plot, title_n = 2L, title = NULL, subtitle = NULL, subti
   title_text <-
     provenance |>
     head(title_n) |>
-    c(title) |>
+    c(glue::glue_data(get_provenance(plot), title)) |>
     as_title()
 
   subtitle_text <- c(

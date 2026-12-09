@@ -135,7 +135,7 @@ split_by_rank <- function(data, se, provenance) {
   data |> update_provenance(se, new = provenance)
 }
 
-plot_deseq <- function(plot_data, se, main_category, theme) {
+plot_daa <- function(plot_data, se, main_category, theme) {
   if (vec_is_empty(plot_data)) {
     return(invisible())
   }
@@ -199,7 +199,7 @@ plot_deseq <- function(plot_data, se, main_category, theme) {
   p <-
     p |>
     update_provenance(plot_data) |>
-    plot_titles(title = "DESeq2 differential abundance test", test = zap())
+    plot_titles(title = "{test} differential abundance analyses", test = zap())
 
   height_per_feature <- 0.2
 

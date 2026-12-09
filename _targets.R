@@ -552,7 +552,7 @@ list(
   ),
   tar_target(
     maaslin_plot,
-    plot_deseq(maaslin_plot_data, se_ranks, main_category, theme),
+    plot_daa(maaslin_plot_data, se_ranks, main_category, theme),
     pattern = map(maaslin_plot_data, se_ranks),
     packages = c("ggplot2", "patchwork")
   ),
@@ -605,7 +605,7 @@ list(
   ),
   tar_target(
     deseq_plot,
-    plot_deseq(deseq_plot_data, se_ranks, main_category, theme),
+    plot_daa(deseq_plot_data, se_ranks, main_category, theme),
     pattern = map(deseq_plot_data, se_ranks),
     packages = c("ggplot2", "patchwork")
   ),
