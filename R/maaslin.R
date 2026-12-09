@@ -5,15 +5,18 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
     return(invisible())
   }
 
+  variables_of_interest <- purrr::pluck(analyze, "category")
+  cli::cli_alert("{.field {provenance_as_short_title(se)}}: running MaAsLin2 with {.var {variables_of_interest}}")
+
   loadNamespace(class(se))
 
   row_data <-
     se |>
     SummarizedExperiment::rowData() |>
     as_full_tibble("Feature_ID") |>
-    dplyr::select(Feature_ID, Lineage)
+    dplyr::select(Feature_ID, Lineage) |>
+    dplyr::mutate(feature = make.names(Feature_ID))
 
-  variables_of_interest <- purrr::pluck(analyze, "category")
   input_metadata <-
     se |>
     SummarizedExperiment::colData() |>
@@ -32,7 +35,7 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
   dir_create(full_output_folder)
   usethis::write_union(fs::path(output_folder, "MaAsLin2", ".gitignore"), c("maaslin2.log", "*.rds"), quiet = TRUE)
 
-  obj <- Maaslin2::Maaslin2(
+  obj <- purrr::quietly(Maaslin2::Maaslin2)(
     input_data = se |> SummarizedExperiment::assay() |> as.data.frame(),
     input_metadata = input_metadata |> tibble::column_to_rownames(),
     output = full_output_folder,
@@ -41,28 +44,31 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
     max_significance = p_value,
     plot_heatmap = FALSE,
     plot_scatter = FALSE
-  )
+  )$result
 
   res <-
     obj$results |>
     tibble::as_tibble() |>
-    left_join(group1, by = "metadata") |>
+    dplyr::left_join(row_data, by = "feature") |>
+    dplyr::left_join(group1, by = "metadata") |>
     dplyr::mutate(
       test = "MaAsLin2",
       `variable of interest` = metadata,
       group1,
       group2 = value,
-      Feature_ID = feature,
+      Feature_ID,
       `log2 fold change` = coef,
       `p-value` = qval,
       `uncorrected p-value` = pval,
+      Lineage,
       .keep = "none"
     ) |>
     dplyr::filter(abs(`log2 fold change`) > log2fc_threshold) |>
     dplyr::mutate(`p-value` = p.adjust(`uncorrected p-value`, method = p_adjust_method), .by = `variable of interest`) |>
     dplyr::filter(`p-value` <= p_value) |>
-    bind_cols(x = provenance_as_tibble(se), y = _) |>
-    dplyr::left_join(row_data, by = "Feature_ID")
+    bind_cols(x = provenance_as_tibble(se), y = _)
+
+  # stopifnot(any(is.na(res$Lineage)))
 
   attr(res, "min_prevalence") <- min_prevalence
   attr(res, "log2fc_threshold") <- log2fc_threshold
