@@ -193,6 +193,8 @@ plot_daa <- function(plot_data, se, main_category, theme) {
     ) +
     theme +
     theme(
+      plot.title = element_text(hjust = 0.5),
+      plot.subtitle = element_text(hjust = 0.5),
       legend.position = "bottom"
     )
 
