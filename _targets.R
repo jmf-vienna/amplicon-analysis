@@ -538,30 +538,13 @@ list(
   tar_target(
     maaslin_plot_data,
     split_by_rank(
-      maaslin_results,
+      maaslin_results |> dplyr::mutate(`log2 fold change` = 1),
       se_ranks,
       provenance = list(
-        test = "maaslin2",
+        test = "MaAsLin2",
         .maaslin2_filter = str_c(
-          ifelse(
-            maaslin_pseudocount > 0L,
-            str_c("pseudocount=+", maaslin_pseudocount, ", "),
-            ""
-          ),
-          ifelse(
-            attr(maaslin_results, "size_factors") != "default",
-            str_c("size_factors = ", attr(maaslin_results, "size_factors"), ", "),
-            ""
-          ),
-          "|log₂FC| >",
-          log2fc_threshold,
-          ", p-value ≤",
-          attr(maaslin_results, "p_value_filter"),
-          ifelse(
-            attr(maaslin_results, "min_per_group_prevalence") > 0.0,
-            str_c(", per-group-prevalence ≥", attr(maaslin_results, "min_per_group_prevalence") * 100.0, "%"),
-            ""
-          )
+          "p-value ≤",
+          attr(maaslin_results, "p_value_filter")
         )
       )
     ),
