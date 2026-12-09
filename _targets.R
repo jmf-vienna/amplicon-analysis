@@ -540,7 +540,7 @@ list(
       maaslin_results,
       se_ranks,
       provenance = list(
-        test = "MaAsLin2", # TODO: add and then pull from data
+        test = maaslin_results |> dplyr::pull(test) |> dplyr::first(),
         .maaslin2_filter = str_c(
           "p-value ≤",
           attr(maaslin_results, "p_value_filter")
@@ -575,7 +575,7 @@ list(
       deseq_results,
       se_ranks,
       provenance = list(
-        test = "DESeq2",
+        test = deseq_results |> dplyr::pull(test) |> dplyr::first(),
         .DESeq2_filter = str_c(
           ifelse(
             deseq_pseudocount > 0L,
