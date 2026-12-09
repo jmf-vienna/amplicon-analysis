@@ -1,4 +1,4 @@
-maaslin <- function(se, output_folder = fs::path("results"), p_value = 0.05) {
+maaslin <- function(se, output_folder = fs::path("results"), p_value = 0.05, min_prevalence = 0.1) {
   analyze <- purrr::pluck(se, attr_getter("analyze"))
 
   if (is.null(analyze)) {
@@ -30,12 +30,13 @@ maaslin <- function(se, output_folder = fs::path("results"), p_value = 0.05) {
 
   full_output_folder <- fs::path(output_folder, "MaAsLin2", provenance_as_file_name(se))
   dir_create(full_output_folder)
-  usethis::use_git_ignore(c("maaslin2.log", "*.rds", "*.pdf", "*.png"), fs::path(output_folder, "MaAsLin2"))
+  usethis::use_git_ignore(c("maaslin2.log", "*.rds"), fs::path(output_folder, "MaAsLin2"))
 
   obj <- Maaslin2::Maaslin2(
     input_data = se |> SummarizedExperiment::assay() |> as.data.frame(),
     input_metadata = input_metadata |> tibble::column_to_rownames(),
     output = full_output_folder,
+    min_prevalence = min_prevalence,
     fixed_effects = variable_of_interest,
     max_significance = p_value,
     plot_heatmap = FALSE,
