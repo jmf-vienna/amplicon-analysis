@@ -530,7 +530,8 @@ list(
     maaslin(
       se,
       output_folder = results_dir_name,
-      log2fc_threshold = log2fc_threshold
+      log2fc_threshold = log2fc_threshold,
+      p_adjust_method = p_adjust_method
     ),
     pattern = map(se)
   ),

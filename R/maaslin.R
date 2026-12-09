@@ -1,4 +1,4 @@
-maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 0.0, p_value = 0.05, min_prevalence = 0.1) {
+maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 0.0, p_value = 0.05, min_prevalence = 0.1, p_adjust_method = "fdr") {
   analyze <- purrr::pluck(se, attr_getter("analyze"))
 
   if (is.null(analyze)) {
@@ -58,7 +58,9 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
       `uncorrected p-value` = pval,
       .keep = "none"
     ) |>
-    dplyr::filter(`p-value` <= p_value, abs(`log2 fold change`) >= log2fc_threshold) |>
+    dplyr::filter(abs(`log2 fold change`) >= log2fc_threshold) |>
+    dplyr::mutate(`p-value` = p.adjust(`uncorrected p-value`, method = p_adjust_method), .by = `variable of interest`) |>
+    dplyr::filter(`p-value` <= p_value) |>
     bind_cols(x = provenance_as_tibble(se), y = _) |>
     dplyr::left_join(row_data, by = "Feature_ID")
 
