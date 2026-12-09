@@ -533,15 +533,14 @@ list(
     ),
     pattern = map(se)
   ),
-  tar_target(maaslin_combined_results, collect_deseq_results(maaslin_raw_results)),
-  tar_target(maaslin_results, finalize_tests_table(maaslin_combined_results)),
+  tar_target(maaslin_results, maaslin_raw_results |> collect_daa_results() |> finalize_tests_table()),
   tar_target(
     maaslin_plot_data,
     split_by_rank(
       maaslin_results,
       se_ranks,
       provenance = list(
-        test = "MaAsLin2",
+        test = "MaAsLin2", # TODO: add and then pull from data
         .maaslin2_filter = str_c(
           "p-value ≤",
           attr(maaslin_results, "p_value_filter")
@@ -569,8 +568,7 @@ list(
     ),
     pattern = map(se)
   ),
-  tar_target(deseq_combined_results, collect_deseq_results(deseq_raw_results)),
-  tar_target(deseq_results, finalize_tests_table(deseq_combined_results)),
+  tar_target(deseq_results, deseq_raw_results |> collect_daa_results() |> finalize_tests_table()),
   tar_target(
     deseq_plot_data,
     split_by_rank(

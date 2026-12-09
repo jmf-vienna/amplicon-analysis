@@ -37,15 +37,16 @@ maaslin <- function(se, output_folder = fs::path("results"), p_value = 0.05) {
   res <-
     obj$results |>
     tibble::as_tibble() |>
-    dplyr::mutate(group1 = "TODO") |>
-    dplyr::select(
+    dplyr::mutate(
+      test = "MaAsLin2",
       `variable of interest` = metadata,
-      group1,
+      group1 = "TODO",
       group2 = value,
       Feature_ID = feature,
       `log2 fold change` = coef,
       `p-value` = qval,
-      `uncorrected p-value` = pval
+      `uncorrected p-value` = pval,
+      .keep = "none"
     ) |>
     dplyr::filter(`p-value` <= p_value) |>
     bind_cols(x = provenance_as_tibble(se), y = _) |>
