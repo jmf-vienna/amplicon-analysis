@@ -64,6 +64,7 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
     bind_cols(x = provenance_as_tibble(se), y = _) |>
     dplyr::left_join(row_data, by = "Feature_ID")
 
+  attr(res, "min_prevalence") <- min_prevalence
   attr(res, "log2fc_threshold") <- log2fc_threshold
   attr(res, "p_value_filter") <- p_value
   attr(res, "maaslin") <- obj

@@ -545,10 +545,15 @@ list(
         test = maaslin_results |> dplyr::pull(test) |> dplyr::first(),
         .maaslin2_filter = str_c(
           "|log₂FC| >",
-          log2fc_threshold,
+          attr(maaslin_results, "log2fc_threshold"),
           ", ",
           "p-value ≤",
-          attr(deseq_results, "p_value_filter")
+          attr(maaslin_results, "p_value_filter"),
+          ifelse(
+            attr(maaslin_results, "min_prevalence") > 0.0,
+            str_c(", prevalence ≥", attr(maaslin_results, "min_prevalence") * 100.0, "%"),
+            ""
+          )
         )
       )
     ),
@@ -593,7 +598,7 @@ list(
             ""
           ),
           "|log₂FC| >",
-          log2fc_threshold,
+          attr(deseq_results, "log2fc_threshold"),
           ", ",
           "p-value ≤",
           attr(deseq_results, "p_value_filter"),
