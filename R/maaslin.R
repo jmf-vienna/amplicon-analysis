@@ -5,8 +5,9 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
     return(invisible())
   }
 
-  variables_of_interest <- purrr::pluck(analyze, "category")
-  cli::cli_alert("{.field {provenance_as_short_title(se)}}: running MaAsLin2 with {.var {variables_of_interest}}")
+  fixed_effects <- variables_of_interest <- purrr::pluck(analyze, "category")
+  random_effects <- purrr::pluck(analyze, "subjects")
+  cli::cli_alert("{.field {provenance_as_short_title(se)}}: running MaAsLin2 with {.var {c(variables_of_interest, random_effects)}}")
 
   loadNamespace(class(se))
 
@@ -40,7 +41,8 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
     input_metadata = input_metadata |> tibble::column_to_rownames(),
     output = full_output_folder,
     min_prevalence = min_prevalence,
-    fixed_effects = variables_of_interest,
+    fixed_effects = fixed_effects,
+    random_effects = random_effects,
     max_significance = p_value,
     plot_heatmap = FALSE,
     plot_scatter = FALSE
@@ -74,6 +76,8 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
   attr(res, "log2fc_threshold") <- log2fc_threshold
   attr(res, "p_value_filter") <- p_value
   attr(res, "maaslin") <- obj
+  attr(res, "fixed_effects") <- fixed_effects
+  attr(res, "random_effects") <- random_effects
 
   res
 }
