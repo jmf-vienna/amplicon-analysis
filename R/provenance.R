@@ -100,7 +100,7 @@ plot_titles <- function(plot, title_n = 2L, title = NULL, subtitle = NULL, subti
 
   subtitle_text <- c(
     provenance |> tail(-title_n) |> c(subtitle) |> as_title(),
-    subtitles
+    c(glue::glue_data(get_provenance(plot), subtitles))
   ) |>
     stringr::str_flatten("\n")
 
