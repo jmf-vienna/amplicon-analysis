@@ -535,6 +535,45 @@ list(
   ),
   tar_target(maaslin_combined_results, collect_deseq_results(maaslin_raw_results)),
   tar_target(maaslin_results, finalize_tests_table(maaslin_combined_results)),
+  tar_target(
+    maaslin_plot_data,
+    split_by_rank(
+      maaslin_results,
+      se_ranks,
+      provenance = list(
+        test = "maaslin2",
+        .maaslin2_filter = str_c(
+          ifelse(
+            maaslin_pseudocount > 0L,
+            str_c("pseudocount=+", maaslin_pseudocount, ", "),
+            ""
+          ),
+          ifelse(
+            attr(maaslin_results, "size_factors") != "default",
+            str_c("size_factors = ", attr(maaslin_results, "size_factors"), ", "),
+            ""
+          ),
+          "|log₂FC| >",
+          log2fc_threshold,
+          ", p-value ≤",
+          attr(maaslin_results, "p_value_filter"),
+          ifelse(
+            attr(maaslin_results, "min_per_group_prevalence") > 0.0,
+            str_c(", per-group-prevalence ≥", attr(maaslin_results, "min_per_group_prevalence") * 100.0, "%"),
+            ""
+          )
+        )
+      )
+    ),
+    pattern = map(se_ranks)
+  ),
+  tar_target(
+    maaslin_plot,
+    plot_deseq(maaslin_plot_data, se_ranks, main_category, theme),
+    pattern = map(maaslin_plot_data, se_ranks),
+    packages = c("ggplot2", "patchwork")
+  ),
+  tar_target(maaslin_plot_file, save_plot(maaslin_plot, plots_dir_name), pattern = map(maaslin_plot), format = "file"),
 
   ## DESeq2 ----
   tar_target(
@@ -549,16 +588,6 @@ list(
   ),
   tar_target(deseq_combined_results, collect_deseq_results(deseq_raw_results)),
   tar_target(deseq_results, finalize_tests_table(deseq_combined_results)),
-
-  ## Final ----
-  tar_target(feature_tests, dplyr::bind_rows(deseq_results, maaslin_results)),
-  tar_target(
-    feature_tests_file,
-    write_tsv(feature_tests, path(results_dir_name, str_c(file_prefix, "feature_tests", sep = "_"), ext = "tsv")),
-    format = "file"
-  ),
-
-  ## Plot ----
   tar_target(
     deseq_plot_data,
     split_by_rank(
@@ -598,6 +627,14 @@ list(
     packages = c("ggplot2", "patchwork")
   ),
   tar_target(deseq_plot_file, save_plot(deseq_plot, plots_dir_name), pattern = map(deseq_plot), format = "file"),
+
+  ## Final ----
+  tar_target(feature_tests, dplyr::bind_rows(deseq_results, maaslin_results)),
+  tar_target(
+    feature_tests_file,
+    write_tsv(feature_tests, path(results_dir_name, str_c(file_prefix, "feature_tests", sep = "_"), ext = "tsv")),
+    format = "file"
+  ),
 
   # summary report ----
   tar_target(
