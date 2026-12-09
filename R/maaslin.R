@@ -13,16 +13,16 @@ maaslin <- function(se, output_folder = fs::path("results"), p_value = 0.05, min
     as_full_tibble("Feature_ID") |>
     dplyr::select(Feature_ID, Lineage)
 
-  variable_of_interest <- purrr::pluck(analyze, "category")
+  variables_of_interest <- purrr::pluck(analyze, "category")
   input_metadata <-
     se |>
     SummarizedExperiment::colData() |>
     as_full_tibble() |>
-    mutate(across(all_of(variable_of_interest), fortify))
+    mutate(across(all_of(variables_of_interest), fortify))
 
   group1 <-
     input_metadata |>
-    summarise(across(all_of(variable_of_interest), \(x) x |> levels() |> first())) |>
+    summarise(across(all_of(variables_of_interest), \(x) x |> levels() |> first())) |>
     t() |>
     as.data.frame() |>
     rownames_to_column("metadata") |>
@@ -30,14 +30,14 @@ maaslin <- function(se, output_folder = fs::path("results"), p_value = 0.05, min
 
   full_output_folder <- fs::path(output_folder, "MaAsLin2", provenance_as_file_name(se))
   dir_create(full_output_folder)
-  usethis::use_git_ignore(c("maaslin2.log", "*.rds"), fs::path(output_folder, "MaAsLin2"))
+  usethis::write_union(fs::path(output_folder, "MaAsLin2", ".gitignore"), c("maaslin2.log", "*.rds"), quiet = TRUE)
 
   obj <- Maaslin2::Maaslin2(
     input_data = se |> SummarizedExperiment::assay() |> as.data.frame(),
     input_metadata = input_metadata |> tibble::column_to_rownames(),
     output = full_output_folder,
     min_prevalence = min_prevalence,
-    fixed_effects = variable_of_interest,
+    fixed_effects = variables_of_interest,
     max_significance = p_value,
     plot_heatmap = FALSE,
     plot_scatter = FALSE
