@@ -538,7 +538,7 @@ list(
   tar_target(
     maaslin_plot_data,
     split_by_rank(
-      maaslin_results |> dplyr::mutate(`log2 fold change` = 1),
+      maaslin_results,
       se_ranks,
       provenance = list(
         test = "MaAsLin2",
