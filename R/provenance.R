@@ -80,7 +80,7 @@ as_title <- function(x, collapse = " | ") {
     stringr::str_flatten(collapse)
 }
 
-plot_titles <- function(plot, title_n = 2L, title = NULL, subtitle = NULL, subtitles = NULL, ...) {
+plot_titles <- function(plot, title_n = 2L, title = NULL, subtitle = NULL, subtitles = NULL, center = FALSE, ...) {
   provenance <-
     plot |>
     get_trimmed_provenance() |>
@@ -108,6 +108,14 @@ plot_titles <- function(plot, title_n = 2L, title = NULL, subtitle = NULL, subti
 
   if (stringr::str_length(subtitle_text) > 0L) {
     plot <- plot + ggplot2::labs(subtitle = subtitle_text)
+  }
+
+  if (isTRUE(center)) {
+    plot <- plot +
+      theme(
+        plot.title = element_text(hjust = 0.5),
+        plot.subtitle = element_text(hjust = 0.5)
+      )
   }
 
   plot

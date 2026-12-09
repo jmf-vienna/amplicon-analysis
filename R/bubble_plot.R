@@ -337,18 +337,13 @@ smart_bubble_plot <- function(
     guides(fill = guide_legend(ncol = 1L)) +
     theme +
     theme(
-      plot.title = element_text(hjust = 0.5),
-      plot.subtitle = element_text(hjust = 0.5),
       axis.text.x = element_text(angle = 90.0, hjust = 1.0, vjust = 0.5, family = "monospace")
     )
 
   main_plot <-
     main_plot |>
     update_provenance(orig_data) |>
-    plot_titles(
-      title = "smart bubble plot",
-      analysis = zap()
-    )
+    plot_titles(title = "smart bubble plot", center = TRUE, analysis = zap())
 
   yield_data <-
     plot_data |>

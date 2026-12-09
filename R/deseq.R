@@ -193,15 +193,13 @@ plot_daa <- function(plot_data, se, main_category, theme) {
     ) +
     theme +
     theme(
-      plot.title = element_text(hjust = 0.5),
-      plot.subtitle = element_text(hjust = 0.5),
       legend.position = "bottom"
     )
 
   p <-
     p |>
     update_provenance(plot_data) |>
-    plot_titles(title = "{test} differential abundance analyses", test = zap())
+    plot_titles(title = "{test} differential abundance analyses", center = TRUE, test = zap())
 
   height_per_feature <- 0.2
 
