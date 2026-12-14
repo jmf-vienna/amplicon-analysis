@@ -79,7 +79,8 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
     dplyr::filter(abs(`log2 fold change`) > log2fc_threshold) |>
     dplyr::mutate(`p-value` = p.adjust(`uncorrected p-value`, method = p_adjust_method), .by = `variable of interest`) |>
     dplyr::filter(`p-value` <= p_value) |>
-    bind_cols(x = provenance_as_tibble(se), y = _)
+    bind_cols(x = provenance_as_tibble(se), y = _) |>
+    dplyr::filter(`variable of interest` %in% variable_of_interest)
 
   stopifnot(!any(is.na(res$Lineage)))
 
