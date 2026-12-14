@@ -54,7 +54,7 @@ run_maaslin <- function(
 
   if (!vi[["testable"]]) {
     cli::cli_alert_warning(
-      "{.field {provenance_as_short_title(se)}}: MaAsLin2 skipped on ({.var {variable_of_interest}}: must have at least two groups with at least two replicates each)"
+      "{.field {provenance_as_short_title(se)}}: MaAsLin2 skipped on {.var {variable_of_interest}}: must have at least two groups with at least two replicates each"
     )
     return(invisible())
   }

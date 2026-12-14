@@ -25,7 +25,7 @@ run_deseq <- function(se, var, log2fc_threshold = 0.0, pseudocount = 0L, min_per
 
   if (!vi[["testable"]]) {
     cli::cli_alert_warning(
-      "{.field {provenance_as_short_title(se)}}: DESeq2 skipped on ({.var {var}}: must have at least two groups with at least two replicates each)"
+      "{.field {provenance_as_short_title(se)}}: DESeq2 skipped on {.var {var}}: must have at least two groups with at least two replicates each"
     )
     return(invisible())
   }
