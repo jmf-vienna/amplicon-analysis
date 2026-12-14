@@ -6,6 +6,8 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
   }
 
   fixed_effects <- variables_of_interest <- purrr::pluck(analyze, "category")
+  variable_of_interest <- fixed_effects |> dplyr::first()
+
   random_effects <- purrr::pluck(analyze, "subjects")
   cli::cli_alert("{.field {provenance_as_short_title(se)}}: running MaAsLin2 with {.var {c(variables_of_interest, random_effects)}}")
 
@@ -17,6 +19,15 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
     as_full_tibble("Feature_ID") |>
     dplyr::select(Feature_ID, Lineage) |>
     dplyr::mutate(feature = make.names(Feature_ID))
+
+  if (identical(purrr::pluck(analyze, "na"), "drop")) {
+    before <- ncol(se)
+    se <- se[, !is.na(se[[variable_of_interest]])] |> tidy()
+    after <- ncol(se)
+    if (after < before) {
+      cli::cli_alert("{.field {provenance_as_short_title(se)}}: MaAsLin2: {.val {before-after}} NA{?s} dropped from {.field {variable_of_interest}}")
+    }
+  }
 
   input_metadata <-
     se |>
