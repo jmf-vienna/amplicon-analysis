@@ -50,6 +50,15 @@ run_maaslin <- function(
     as_full_tibble() |>
     mutate(across(all_of(c(fixed_effects, random_effects)), fortify))
 
+  vi <- se_variable_info(se, variable_of_interest)
+
+  if (!vi[["testable"]]) {
+    cli::cli_alert_warning(
+      "{.field {provenance_as_short_title(se)}}: MaAsLin2 skipped on ({.var {variable_of_interest}}: must have at least two groups with at least two replicates each)"
+    )
+    return(invisible())
+  }
+
   group1 <-
     input_metadata |>
     summarise(across(all_of(fixed_effects), \(x) x |> levels() |> first())) |>
