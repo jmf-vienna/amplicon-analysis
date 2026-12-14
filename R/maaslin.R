@@ -1,4 +1,18 @@
-maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 0.0, p_value = 0.05, min_prevalence = 0.1, p_adjust_method = "fdr") {
+maaslin <- function(se, ...) {
+  se |>
+    purrr::pluck(attr_getter("analyze"), "category") |>
+    purrr::map(\(x) run_maaslin(se, x, ...))
+}
+
+run_maaslin <- function(
+  se,
+  variable_of_interest,
+  output_folder = fs::path("results"),
+  log2fc_threshold = 0.0,
+  p_value = 0.05,
+  min_prevalence = 0.1,
+  p_adjust_method = "fdr"
+) {
   analyze <- purrr::pluck(se, attr_getter("analyze"))
 
   if (is.null(analyze)) {
@@ -6,7 +20,6 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
   }
 
   covariates <- purrr::pluck(analyze, "covariates")
-  variable_of_interest <- purrr::pluck(analyze, "category")
   fixed_effects <- c(variable_of_interest, covariates)
   random_effects <- purrr::pluck(analyze, "subjects")
   cli::cli_alert("{.field {provenance_as_short_title(se)}}: running MaAsLin2 with {.var {c(fixed_effects, random_effects)}}")
@@ -43,7 +56,7 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
     rownames_to_column("metadata") |>
     rename(group1 = V1)
 
-  full_output_folder <- fs::path(output_folder, "MaAsLin2", provenance_as_file_name(se))
+  full_output_folder <- fs::path(output_folder, "MaAsLin2", provenance_as_file_name(se), variable_of_interest)
   dir_create(full_output_folder)
   usethis::write_union(fs::path(output_folder, "MaAsLin2", ".gitignore"), c("maaslin2.log", "*.rds"), quiet = TRUE)
 
