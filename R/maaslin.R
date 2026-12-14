@@ -5,11 +5,11 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
     return(invisible())
   }
 
-  fixed_effects <- variables_of_interest <- purrr::pluck(analyze, "category")
-  variable_of_interest <- fixed_effects |> dplyr::first()
-
+  covariates <- purrr::pluck(analyze, "covariates")
+  variable_of_interest <- purrr::pluck(analyze, "category")
+  fixed_effects <- c(variable_of_interest, covariates)
   random_effects <- purrr::pluck(analyze, "subjects")
-  cli::cli_alert("{.field {provenance_as_short_title(se)}}: running MaAsLin2 with {.var {c(variables_of_interest, random_effects)}}")
+  cli::cli_alert("{.field {provenance_as_short_title(se)}}: running MaAsLin2 with {.var {c(fixed_effects, random_effects)}}")
 
   loadNamespace(class(se))
 
@@ -33,11 +33,11 @@ maaslin <- function(se, output_folder = fs::path("results"), log2fc_threshold = 
     se |>
     SummarizedExperiment::colData() |>
     as_full_tibble() |>
-    mutate(across(all_of(variables_of_interest), fortify))
+    mutate(across(all_of(c(fixed_effects, random_effects)), fortify))
 
   group1 <-
     input_metadata |>
-    summarise(across(all_of(variables_of_interest), \(x) x |> levels() |> first())) |>
+    summarise(across(all_of(fixed_effects), \(x) x |> levels() |> first())) |>
     t() |>
     as.data.frame() |>
     rownames_to_column("metadata") |>
