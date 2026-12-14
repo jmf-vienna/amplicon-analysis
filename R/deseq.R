@@ -265,7 +265,7 @@ plot_daa <- function(plot_data, se, main_category, theme) {
   }
 
   attr(p, "output") <- list(
-    width = 0.06 * lin_len + 2.0 * max(n_tests, 1L) + vec_size(main_category) * 10.0,
+    width = 0.06 * lin_len + 2.2 * max(n_tests, 1L) + vec_size(main_category) * 10.0,
     height = 2.5 + height_per_feature * max(vec_size(features), 1L)
   )
 
