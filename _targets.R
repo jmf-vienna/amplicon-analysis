@@ -621,7 +621,11 @@ list(
   tar_target(deseq_plot_file, save_plot(deseq_plot, plots_dir_name), pattern = map(deseq_plot), format = "file"),
 
   ## Final ----
-  tar_target(feature_tests, dplyr::bind_rows(deseq_results, maaslin_results)),
+  tar_target(
+    feature_tests,
+    dplyr::bind_rows(deseq_results, maaslin_results) |>
+      dplyr::relocate(any_of(c("covariates", "subjects")), .after = group2)
+  ),
   tar_target(
     feature_tests_file,
     write_tsv(feature_tests, path(results_dir_name, str_c(file_prefix, "feature_tests", sep = "_"), ext = "tsv")),
