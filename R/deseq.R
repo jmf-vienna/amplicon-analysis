@@ -89,7 +89,15 @@ run_deseq <- function(se, var, log2fc_threshold = 0.0, pseudocount = 0L, min_per
     dplyr::filter(`p-value` <= p_value) |>
     # `signif` for reproducibility. Keeping six digits is already overkill.
     dplyr::mutate(`log2 fold change` = signif(`log2 fold change`)) |>
-    tibble::add_column(test = "DESeq2", `variable of interest` = var, group1 = groups[[1L]], group2 = groups[[2L]], .before = "Feature_ID") |>
+    tibble::add_column(
+      test = "DESeq2",
+      `variable of interest` = var,
+      group1 = groups[[1L]],
+      group2 = groups[[2L]],
+      covariates = NA_character_,
+      subjects = NA_character_,
+      .before = "Feature_ID"
+    ) |>
     bind_cols(x = provenance_as_tibble(se), y = _) |>
     dplyr::left_join(prevalence, by = join_by(Feature_ID == FeatureID)) |>
     dplyr::left_join(row_data, by = "Feature_ID")
@@ -182,7 +190,12 @@ plot_daa <- function(plot_data, se, main_category, theme) {
       values = c("↓" = "white", "↑" = "black")
     ) +
     facet_grid(
-      cols = vars(subset |> str_replace(": ", ":\n")),
+      cols = vars(
+        str_replace(subset, ": ", ":\n"),
+        str_c("covariates: ", covariates, " | subjects: ", subjects) |>
+          str_replace("^covariates:  \\| subjects: $", "") |>
+          str_replace_na("")
+      ),
       scales = "free",
       space = "free"
     ) +
