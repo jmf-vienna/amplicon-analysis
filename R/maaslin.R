@@ -20,8 +20,10 @@ run_maaslin <- function(
   }
 
   covariates <- purrr::pluck(analyze, "covariates")
+  subjects <- purrr::pluck(analyze, "subjects")
+
   fixed_effects <- c(variable_of_interest, covariates)
-  random_effects <- purrr::pluck(analyze, "subjects")
+  random_effects <- subjects
   cli::cli_alert("{.field {provenance_as_short_title(se)}}: running MaAsLin2 with {.var {c(fixed_effects, random_effects)}}")
 
   loadNamespace(class(se))
@@ -82,6 +84,8 @@ run_maaslin <- function(
       `variable of interest` = metadata,
       group1,
       group2 = value,
+      covariates = stringr::str_flatten(covariates, ", "),
+      subjects = stringr::str_flatten(subjects, ", "),
       Feature_ID,
       `log2 fold change` = coef,
       `p-value` = qval,
@@ -101,8 +105,6 @@ run_maaslin <- function(
   attr(res, "log2fc_threshold") <- log2fc_threshold
   attr(res, "p_value_filter") <- p_value
   attr(res, "maaslin") <- obj
-  attr(res, "fixed_effects") <- fixed_effects
-  attr(res, "random_effects") <- random_effects
 
   res
 }
