@@ -68,7 +68,12 @@ run_deseq <- function(se, var, log2fc_threshold = 0.0, pseudocount = 0L, min_per
     size_factors <- glue::glue("{abs_factor_var} / geometric_mean({abs_factor_var})")
   }
 
-  dds <- DESeq2::DESeq(dds, quiet = !interactive())
+  dds <- DESeq2::DESeq(
+    dds,
+    quiet = !interactive(),
+    fitType = "local",
+    warnOutliers = Inf
+  )
 
   groups <- levels(SummarizedExperiment::colData(se)[[var]])
 
