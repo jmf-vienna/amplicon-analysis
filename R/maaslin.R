@@ -53,15 +53,21 @@ run_maaslin <- function(
   vi <- se_variable_info(se, variable_of_interest)
 
   if (!vi[["testable"]]) {
-    cli::cli_alert_warning(
-      "{.field {provenance_as_short_title(se)}}: MaAsLin2 skipped on {.var {variable_of_interest}}: must have at least two groups with at least two replicates each"
-    )
+    cli::cli_alert_warning(c(
+      "{.field {provenance_as_short_title(se)}}: ",
+      "MaAsLin2 skipped on {.var {variable_of_interest}}: ",
+      "must have at least two groups with at least two replicates each"
+    ))
     return(invisible())
   }
 
   group1 <-
     input_metadata |>
-    summarise(across(all_of(fixed_effects), \(x) x |> levels() |> first())) |>
+    summarise(across(all_of(fixed_effects), \(x) {
+      x |>
+        levels() |>
+        first()
+    })) |>
     t() |>
     as.data.frame() |>
     rownames_to_column("metadata") |>
@@ -108,7 +114,7 @@ run_maaslin <- function(
     bind_cols(x = provenance_as_tibble(se), y = _) |>
     dplyr::filter(`variable of interest` %in% variable_of_interest)
 
-  stopifnot(!any(is.na(res$Lineage)))
+  stopifnot(!anyNA(res$Lineage))
 
   attr(res, "min_prevalence") <- min_prevalence
   attr(res, "log2fc_threshold") <- log2fc_threshold
