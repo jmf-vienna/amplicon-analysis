@@ -121,9 +121,10 @@ collect_daa_results <- function(raw_results) {
   if (vec_is_empty(res)) {
     res <- res |>
       dplyr::mutate(
+        test = NA_character_,
         `log2 fold change` = NA_real_,
-        `p-value` = NA_real_,
-        `uncorrected p-value` = NA_real_
+        `p-value` = NA_character_,
+        `uncorrected p-value` = NA_character_
       )
   }
 
