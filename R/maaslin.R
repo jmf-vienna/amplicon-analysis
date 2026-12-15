@@ -40,7 +40,7 @@ run_maaslin <- function(
     se <- se[, !is.na(se[[variable_of_interest]])] |> tidy()
     after <- ncol(se)
     if (after < before) {
-      cli::cli_alert("{.field {provenance_as_short_title(se)}}: MaAsLin2: {.val {before-after}} NA{?s} dropped from {.field {variable_of_interest}}")
+      cli::cli_alert_info("{.field {provenance_as_short_title(se)}}: MaAsLin2: {.val {before-after}} NA{?s} dropped from {.field {variable_of_interest}}")
     }
   }
 
