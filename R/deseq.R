@@ -25,7 +25,7 @@ run_deseq <- function(se, var, log2fc_threshold = 0.0, pseudocount = 0L, min_per
 
   if (!vi[["testable"]]) {
     cli::cli_alert_warning(
-      "{.field {provenance_as_short_title(se)}}: DESeq2 skipped on ({.var {var}}: must have at least two groups with at least two replicates each)"
+      "{.field {provenance_as_short_title(se)}}: DESeq2 skipped on {.var {var}}: must have at least two groups with at least two replicates each"
     )
     return(invisible())
   }
@@ -68,7 +68,12 @@ run_deseq <- function(se, var, log2fc_threshold = 0.0, pseudocount = 0L, min_per
     size_factors <- glue::glue("{abs_factor_var} / geometric_mean({abs_factor_var})")
   }
 
-  dds <- DESeq2::DESeq(dds, quiet = !interactive())
+  dds <- DESeq2::DESeq(
+    dds,
+    quiet = !interactive(),
+    fitType = "local",
+    warnOutliers = Inf
+  )
 
   groups <- levels(SummarizedExperiment::colData(se)[[var]])
 
@@ -89,13 +94,22 @@ run_deseq <- function(se, var, log2fc_threshold = 0.0, pseudocount = 0L, min_per
     dplyr::filter(`p-value` <= p_value) |>
     # `signif` for reproducibility. Keeping six digits is already overkill.
     dplyr::mutate(`log2 fold change` = signif(`log2 fold change`)) |>
-    tibble::add_column(`variable of interest` = var, group1 = groups[[1L]], group2 = groups[[2L]], .before = "Feature_ID") |>
+    tibble::add_column(
+      test = "DESeq2",
+      `variable of interest` = var,
+      group1 = groups[[1L]],
+      group2 = groups[[2L]],
+      covariates = NA_character_,
+      subjects = NA_character_,
+      .before = "Feature_ID"
+    ) |>
     bind_cols(x = provenance_as_tibble(se), y = _) |>
     dplyr::left_join(prevalence, by = join_by(Feature_ID == FeatureID)) |>
     dplyr::left_join(row_data, by = "Feature_ID")
 
   attr(res, "pseudocount") <- pseudocount
   attr(res, "min_per_group_prevalence") <- min_per_group_prevalence
+  attr(res, "log2fc_threshold") <- log2fc_threshold
   attr(res, "p_value_filter") <- p_value
   attr(res, "size_factors") <- size_factors
   attr(res, "deseq") <- dds
@@ -104,17 +118,24 @@ run_deseq <- function(se, var, log2fc_threshold = 0.0, pseudocount = 0L, min_per
   res
 }
 
-collect_deseq_results <- function(deseq_raw_results) {
+collect_daa_results <- function(raw_results) {
   res <-
-    deseq_raw_results |>
+    raw_results |>
     bind_rows()
 
   if (vec_is_empty(res)) {
     res <- res |>
       dplyr::mutate(
+        test = NA_character_,
+        `variable of interest` = NA_character_,
+        group1 = NA_character_,
+        group2 = NA_character_,
+        covariates = NA_character_,
+        subjects = NA_character_,
+        Feature_ID = NA_character_,
         `log2 fold change` = NA_real_,
-        `p-value` = NA_real_,
-        `uncorrected p-value` = NA_real_
+        `p-value` = NA_character_,
+        `uncorrected p-value` = NA_character_
       )
   }
 
@@ -135,7 +156,7 @@ split_by_rank <- function(data, se, provenance) {
   data |> update_provenance(se, new = provenance)
 }
 
-plot_deseq <- function(plot_data, se, main_category, theme) {
+plot_daa <- function(plot_data, se, main_category, theme) {
   if (vec_is_empty(plot_data)) {
     return(invisible())
   }
@@ -181,7 +202,12 @@ plot_deseq <- function(plot_data, se, main_category, theme) {
       values = c("↓" = "white", "↑" = "black")
     ) +
     facet_grid(
-      cols = vars(subset |> str_replace(": ", ":\n")),
+      cols = vars(
+        str_replace(subset, ": ", ":\n"),
+        str_c("covariates: ", covariates, " | subjects: ", subjects) |>
+          str_replace("^covariates:  \\| subjects: $", "") |>
+          str_replace_na("")
+      ),
       scales = "free",
       space = "free"
     ) +
@@ -199,7 +225,7 @@ plot_deseq <- function(plot_data, se, main_category, theme) {
   p <-
     p |>
     update_provenance(plot_data) |>
-    plot_titles(title = "DESeq2 differential abundance test", test = zap())
+    plot_titles(title = "{test} differential abundance analyses", center = TRUE, test = zap())
 
   height_per_feature <- 0.2
 
@@ -251,7 +277,7 @@ plot_deseq <- function(plot_data, se, main_category, theme) {
   }
 
   attr(p, "output") <- list(
-    width = 0.06 * lin_len + 1.0 * max(n_tests, 1L) + vec_size(main_category) * 10.0,
+    width = 0.06 * lin_len + 2.2 * max(n_tests, 1L) + vec_size(main_category) * 10.0,
     height = 2.5 + height_per_feature * max(vec_size(features), 1L)
   )
 

@@ -523,7 +523,51 @@ list(
     format = "file"
   ),
 
-  # DESeq2 ----
+  # DAA ----
+  ## MaAsLin2 ----
+  tar_target(
+    maaslin_raw_results,
+    maaslin(
+      se,
+      output_folder = results_dir_name,
+      log2fc_threshold = log2fc_threshold,
+      p_adjust_method = p_adjust_method
+    ),
+    pattern = map(se)
+  ),
+  tar_target(maaslin_results, maaslin_raw_results |> collect_daa_results() |> finalize_tests_table()),
+  tar_target(
+    maaslin_plot_data,
+    split_by_rank(
+      maaslin_results,
+      se_ranks,
+      provenance = list(
+        test = maaslin_results |> dplyr::pull(test) |> dplyr::first(),
+        .maaslin2_filter = str_c(
+          ifelse(
+            attr(maaslin_results, "min_prevalence") > 0.0,
+            str_c("prevalence ≥", attr(maaslin_results, "min_prevalence") * 100.0, "%, "),
+            ""
+          ),
+          "|log₂FC| >",
+          attr(maaslin_results, "log2fc_threshold"),
+          ", ",
+          "p-value ≤",
+          attr(maaslin_results, "p_value_filter")
+        )
+      )
+    ),
+    pattern = map(se_ranks)
+  ),
+  tar_target(
+    maaslin_plot,
+    plot_daa(maaslin_plot_data, se_ranks, main_category, theme),
+    pattern = map(maaslin_plot_data, se_ranks),
+    packages = c("ggplot2", "patchwork")
+  ),
+  tar_target(maaslin_plot_file, save_plot(maaslin_plot, plots_dir_name), pattern = map(maaslin_plot), format = "file"),
+
+  ## DESeq2 ----
   tar_target(
     deseq_raw_results,
     deseq(
@@ -534,20 +578,14 @@ list(
     ),
     pattern = map(se)
   ),
-  tar_target(deseq_combined_results, collect_deseq_results(deseq_raw_results)),
-  tar_target(deseq_results, finalize_tests_table(deseq_combined_results)),
-  tar_target(
-    feature_tests_file,
-    write_tsv(deseq_results, path(results_dir_name, str_c(file_prefix, "feature_tests", sep = "_"), ext = "tsv")),
-    format = "file"
-  ),
+  tar_target(deseq_results, deseq_raw_results |> collect_daa_results() |> finalize_tests_table()),
   tar_target(
     deseq_plot_data,
     split_by_rank(
       deseq_results,
       se_ranks,
       provenance = list(
-        test = "DESeq2",
+        test = deseq_results |> dplyr::pull(test) |> dplyr::first(),
         .DESeq2_filter = str_c(
           ifelse(
             deseq_pseudocount > 0L,
@@ -560,8 +598,9 @@ list(
             ""
           ),
           "|log₂FC| >",
-          log2fc_threshold,
-          ", p-value ≤",
+          attr(deseq_results, "log2fc_threshold"),
+          ", ",
+          "p-value ≤",
           attr(deseq_results, "p_value_filter"),
           ifelse(
             attr(deseq_results, "min_per_group_prevalence") > 0.0,
@@ -575,11 +614,23 @@ list(
   ),
   tar_target(
     deseq_plot,
-    plot_deseq(deseq_plot_data, se_ranks, main_category, theme),
+    plot_daa(deseq_plot_data, se_ranks, main_category, theme),
     pattern = map(deseq_plot_data, se_ranks),
     packages = c("ggplot2", "patchwork")
   ),
   tar_target(deseq_plot_file, save_plot(deseq_plot, plots_dir_name), pattern = map(deseq_plot), format = "file"),
+
+  ## Final ----
+  tar_target(
+    feature_tests,
+    dplyr::bind_rows(deseq_results, maaslin_results) |>
+      dplyr::relocate(any_of(c("covariates", "subjects")), .after = group2)
+  ),
+  tar_target(
+    feature_tests_file,
+    write_tsv(feature_tests, path(results_dir_name, str_c(file_prefix, "feature_tests", sep = "_"), ext = "tsv")),
+    format = "file"
+  ),
 
   # summary report ----
   tar_target(
@@ -639,6 +690,7 @@ list(
       alpha_diversity_file,
       summary_report_file,
       feature_tests_file,
+      maaslin_plot_file,
       deseq_plot_file
     )
   )

@@ -33,10 +33,14 @@ smart_read_tsv <- function(file, ..., bool = "character", skip_empty = FALSE) {
   res
 }
 
+dir_create <- function(path) {
+  fs::dir_create(path, mode = Sys.getenv("DIR_CREATE_MODE", "u=rwx,go=rx"))
+}
+
 prepare_export <- function(file) {
   file |>
     fs::path_dir() |>
-    fs::dir_create(mode = Sys.getenv("DIR_CREATE_MODE", "u=rwx,go=rx"))
+    dir_create()
 }
 
 write_rd <- function(x, file) {
