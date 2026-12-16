@@ -127,6 +127,12 @@ collect_daa_results <- function(raw_results) {
     res <- res |>
       dplyr::mutate(
         test = NA_character_,
+        `variable of interest` = NA_character_,
+        group1 = NA_character_,
+        group2 = NA_character_,
+        covariates = NA_character_,
+        subjects = NA_character_,
+        Feature_ID = NA_character_,
         `log2 fold change` = NA_real_,
         `p-value` = NA_character_,
         `uncorrected p-value` = NA_character_
